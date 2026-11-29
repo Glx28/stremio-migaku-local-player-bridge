@@ -42,6 +42,8 @@ jobs:
       - run: npm run verify
       - shell: pwsh
         run: ./tests/powershell-parse.ps1
+      - shell: pwsh
+        run: ./tests/powershell-setup-guard.ps1
 
   publish:
     needs: [verify, windows]

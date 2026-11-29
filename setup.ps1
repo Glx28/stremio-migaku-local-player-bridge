@@ -21,13 +21,13 @@ $browserCandidates = switch ($Browser) {
 $browserPath = if ($BrowserPath) { [IO.Path]::GetFullPath($BrowserPath) } else { $browserCandidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1 }
 $userDataDir = if ($UserDataDirectory) { [IO.Path]::GetFullPath($UserDataDirectory) } else { [IO.Path]::GetFullPath($defaultUserData) }
 if (-not $browserPath -or -not (Test-Path -LiteralPath $browserPath -PathType Leaf) -or -not (Test-Path -LiteralPath $userDataDir -PathType Container)) {
-  Write-Error "Could not find the selected $Browser executable or existing user-data directory. No profile was created."
+  Write-Error "Could not find the selected $Browser executable or existing user-data directory. No profile was created." -ErrorAction Continue
   exit 2
 }
 $profileDirectory = if ($ProfileDirectory) { $ProfileDirectory } else { Read-Host 'Existing browser profile folder name (usually Default; no folder will be created)' }
 if ([string]::IsNullOrWhiteSpace($profileDirectory)) { $profileDirectory = 'Default' }
 if (-not (Test-Path -LiteralPath (Join-Path $userDataDir $profileDirectory) -PathType Container)) {
-  Write-Error 'That profile folder does not exist. No profile was created.'
+  Write-Error 'That profile folder does not exist. No profile was created.' -ErrorAction Continue
   exit 2
 }
 
@@ -35,32 +35,32 @@ $version = [Diagnostics.FileVersionInfo]::GetVersionInfo($browserPath).FileMajor
 $normalizedData = [IO.Path]::GetFullPath($userDataDir).TrimEnd('\')
 $normalizedDefault = [IO.Path]::GetFullPath($defaultUserData).TrimEnd('\')
 if ($Browser -eq 'chrome' -and $version -ge 136 -and $normalizedData -eq $normalizedDefault) {
-  Write-Error 'Chrome 136+ ignores remote-debugging flags for its default User Data directory. This helper will not copy the profile or create another one. Choose a browser/profile combination that passes the existing-profile CDP check.'
+  Write-Error 'Chrome 136+ ignores remote-debugging flags for its default User Data directory. This helper will not copy the profile or create another one. Choose a browser/profile combination that passes the existing-profile CDP check.' -ErrorAction Continue
   exit 4
 }
 $process = Get-CimInstance Win32_Process -Filter "Name='$([IO.Path]::GetFileName($browserPath))'" -ErrorAction SilentlyContinue |
   Where-Object { $_.ExecutablePath -and [IO.Path]::GetFullPath($_.ExecutablePath) -eq [IO.Path]::GetFullPath($browserPath) }
 if ($process) {
-  Write-Error 'Close every window of this browser before setup. No local files or browser profile were changed.'
+  Write-Error 'Close every window of this browser before setup. No local files or browser profile were changed.' -ErrorAction Continue
   exit 3
 }
 
 $extensionId = Read-Host 'Companion ID from the installed extension details page'
 $migakuId = Read-Host 'Migaku extension ID from the browser extensions page'
 if ($extensionId -notmatch '^[a-p]{32}$' -or $migakuId -notmatch '^[a-p]{32}$') {
-  Write-Error 'Both extension IDs must be 32 lowercase letters from a through p.'
+  Write-Error 'Both extension IDs must be 32 lowercase letters from a through p.' -ErrorAction Continue
   exit 2
 }
 foreach ($required in @('host\cdp-host.mjs', 'host\bridge.js', 'host\vendor\subsrt-ts\dist\subsrt.js', 'host\vendor\ass-compiler\ass-compiler.js', 'runtime\node.exe', 'Start-StremioMigaku.ps1', 'Stop-Host.ps1', 'extension\manifest.json')) {
   if (-not (Test-Path -LiteralPath (Join-Path $root $required) -PathType Leaf)) {
-    Write-Error 'This helper must be run from the extracted release ZIP.'
+    Write-Error 'This helper must be run from the extracted release ZIP.' -ErrorAction Continue
     exit 2
   }
 }
 $alreadyRunning = $false
 try { $alreadyRunning = (Invoke-RestMethod -Uri 'http://127.0.0.1:3210/health' -TimeoutSec 1).ok -eq $true } catch {}
 if ($alreadyRunning) {
-  Write-Error 'The local host is already running. Close the browser, run Stop-Host.ps1 from %LOCALAPPDATA%\StremioMigakuLocalPlayerBridge, then rerun setup; no pairing files were changed.'
+  Write-Error 'The local host is already running. Close the browser, run Stop-Host.ps1 from %LOCALAPPDATA%\StremioMigakuLocalPlayerBridge, then rerun setup; no pairing files were changed.' -ErrorAction Continue
   exit 3
 }
 

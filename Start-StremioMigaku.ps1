@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $installDir = Join-Path $env:LOCALAPPDATA 'StremioMigakuLocalPlayerBridge'
 $configPath = Join-Path $installDir 'config.json'
 if (-not (Test-Path -LiteralPath $configPath -PathType Leaf)) {
-  Write-Error 'Local setup is missing. Run setup.ps1 from the extracted release folder.'
+  Write-Error 'Local setup is missing. Run setup.ps1 from the extracted release folder.' -ErrorAction Continue
   exit 2
 }
 $config = Get-Content -LiteralPath $configPath -Raw | ConvertFrom-Json
@@ -17,18 +17,18 @@ $nodePath = Join-Path $installDir 'runtime\node.exe'
 $hostScript = Join-Path $installDir 'host\cdp-host.mjs'
 
 if (-not (Test-Path -LiteralPath $browserPath -PathType Leaf) -or -not (Test-Path -LiteralPath $userDataDir -PathType Container)) {
-  Write-Error 'The configured browser or existing profile folder is unavailable. Re-run setup.ps1.'
+  Write-Error 'The configured browser or existing profile folder is unavailable. Re-run setup.ps1.' -ErrorAction Continue
   exit 2
 }
 $running = Get-CimInstance Win32_Process -Filter "Name='$([IO.Path]::GetFileName($browserPath))'" -ErrorAction SilentlyContinue |
   Where-Object { $_.ExecutablePath -and [IO.Path]::GetFullPath($_.ExecutablePath) -eq $browserPath }
 if ($running) {
-  Write-Error 'Close this browser fully, then start it from the Stremio Migaku shortcut so remote debugging is enabled.'
+  Write-Error 'Close this browser fully, then start it from the Stremio Migaku shortcut so remote debugging is enabled.' -ErrorAction Continue
   exit 3
 }
 $cdpListener = Get-NetTCPConnection -LocalPort $cdpPort -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($cdpListener) {
-  Write-Error "Loopback CDP port $cdpPort is already in use. Close the process using it before starting this profile."
+  Write-Error "Loopback CDP port $cdpPort is already in use. Close the process using it before starting this profile." -ErrorAction Continue
   exit 4
 }
 
@@ -36,7 +36,7 @@ $health = $false
 try { $health = (Invoke-RestMethod -Uri 'http://127.0.0.1:3210/health' -TimeoutSec 1).ok -eq $true } catch {}
 if (-not $health) {
   if (-not (Test-Path -LiteralPath $nodePath -PathType Leaf) -or -not (Test-Path -LiteralPath $hostScript -PathType Leaf)) {
-    Write-Error 'Portable host files are missing. Re-run setup.ps1 from the extracted release folder.'
+    Write-Error 'Portable host files are missing. Re-run setup.ps1 from the extracted release folder.' -ErrorAction Continue
     exit 2
   }
   Start-Process -FilePath $nodePath -ArgumentList @($hostScript) -WorkingDirectory (Join-Path $installDir 'host') -WindowStyle Hidden
@@ -65,7 +65,7 @@ for ($attempt = 0; $attempt -lt 20; $attempt++) {
   Start-Sleep -Milliseconds 500
 }
 if (-not $debugReady) {
-  Write-Error 'This browser/profile did not expose the configured loopback CDP endpoint. Setup will not create or copy a profile. Close the browser and review the compatibility notes.'
+  Write-Error 'This browser/profile did not expose the configured loopback CDP endpoint. Setup will not create or copy a profile. Close the browser and review the compatibility notes.' -ErrorAction Continue
   exit 4
 }
 for ($attempt = 0; $attempt -lt 10; $attempt++) {
@@ -74,7 +74,7 @@ for ($attempt = 0; $attempt -lt 10; $attempt++) {
   Start-Sleep -Milliseconds 300
 }
 if (-not $hostReady) {
-  Write-Error 'The browser has loopback CDP, but the local host did not become healthy. Re-run setup.ps1.'
+  Write-Error 'The browser has loopback CDP, but the local host did not become healthy. Re-run setup.ps1.' -ErrorAction Continue
   exit 5
 }
 Write-Output 'Browser launched with loopback CDP; local host is ready.'

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Stremio → Migaku</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup">
+    <header>
+      <p class="eyebrow">PLAYBACK HANDOFF</p>
+      <h1>Stremio <span aria-hidden="true">→</span> Migaku</h1>
+      <p class="intro">Automatic mode opens Migaku after subtitle access is approved. Manual mode adds a Watch with Migaku button.</p>
+    </header>
+
+    <section class="settings" aria-label="Learning preferences">
+      <div class="field">
+        <label for="learningMode">Learning mode</label>
+        <select id="learningMode">
+          <option value="automatic">Automatic</option>
+          <option value="manual">Manual · show Watch with Migaku</option>
+          <option value="disabled">Disabled · normal Stremio</option>
+        </select>
+      </div>
+      <div class="language-fields">
+        <div class="field">
+          <label for="targetLanguage">Target subtitles</label>
+          <select id="targetLanguage">
+            <option value="ja">Japanese</option><option value="fr">French</option>
+            <option value="zh-Hans">Chinese (Simplified)</option><option value="zh-Hant">Chinese (Traditional)</option>
+            <option value="ko">Korean</option><option value="de">German</option><option value="es">Spanish</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="translationLanguage">Translation</label>
+          <select id="translationLanguage">
+            <option value="en">English</option><option value="fr">French</option>
+            <option value="zh-Hans">Chinese (Simplified)</option><option value="zh-Hant">Chinese (Traditional)</option>
+            <option value="ja">Japanese</option><option value="ko">Korean</option><option value="none">None</option>
+          </select>
+        </div>
+      </div>
+      <p id="preferencesSaved" class="preference-status" role="status" aria-live="polite">Preferences are saved on this browser.</p>
+    </section>
+
+    <p id="status" class="status status--working" role="status" aria-live="polite">Reading Stremio playback…</p>
+
+    <section id="details" class="details" aria-label="Selected stream" hidden>
+      <div class="stream-card">
+        <p class="field-label">SELECTED STREAM</p>
+        <h2 id="title"></h2>
+        <p id="host" class="host"></p>
+      </div>
+
+      <div class="field">
+        <label for="tracks">Subtitle file</label>
+        <select id="tracks"></select>
+      </div>
+      <div class="subtitle-meta" aria-live="polite">
+        <span id="language">Choose a subtitle to begin</span>
+        <span id="cues"></span>
+      </div>
+      <div class="preview-card">
+        <p class="field-label">SUBTITLE PREVIEW</p>
+        <p id="preview" class="preview">Check a subtitle file to preview its first cue.</p>
+      </div>
+
+      <div class="actions">
+        <button id="check" class="button button--secondary" type="button" disabled>Check subtitle &amp; preview</button>
+        <button id="open" class="button button--primary" type="button" disabled>Open in Migaku</button>
+      </div>
+      <p class="hint">Open directly, or preview the subtitle first.</p>
+    </section>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

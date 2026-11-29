@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Local pairing · Stremio → Migaku</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <p class="eyebrow">LOCAL PLAYER BRIDGE</p>
+      <h1>Pair this browser</h1>
+      <p class="lede">One private token connects this extension to the host running on your computer.</p>
+      <div class="route" aria-label="Browser connects through this computer to Migaku">
+        <span class="route__node">Browser</span><span class="route__wire" aria-hidden="true"></span>
+        <span class="route__node route__node--local">127.0.0.1</span><span class="route__wire" aria-hidden="true"></span>
+        <span class="route__node">Migaku</span>
+      </div>
+    </header>
+
+    <section class="pairing" aria-labelledby="pairing-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">LOCAL ONLY</p>
+          <h2 id="pairing-title">Host pairing token</h2>
+        </div>
+        <span class="loopback-badge">127.0.0.1:3210</span>
+      </div>
+      <p class="help">Copy the token shown once by <code>setup.ps1</code>. It stays in this browser’s extension storage and is sent only to the loopback host.</p>
+      <form id="pairingForm" novalidate>
+        <label for="pairingToken">Pairing token</label>
+        <input id="pairingToken" name="pairingToken" type="password" inputmode="text" autocomplete="current-password" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="Paste the 43-character token" aria-describedby="pairingStatus">
+        <div class="actions">
+          <button class="button button--primary" type="submit">Save pairing</button>
+          <button class="button button--quiet" id="clearPairing" type="button" disabled>Remove token</button>
+        </div>
+      </form>
+      <p id="pairingStatus" class="status" role="status" aria-live="polite">No token is saved.</p>
+    </section>
+
+    <footer>Stream URLs and subtitle text stay on this computer. The host accepts handoffs only from this paired extension.</footer>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

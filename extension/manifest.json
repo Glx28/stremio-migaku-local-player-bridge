@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Stremio → Migaku Local Player",
+  "version": "1.0.0",
+  "description": "Send the selected Stremio Web stream and subtitle files to Migaku Local Player on this computer.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["https://web.stremio.com/*", "http://127.0.0.1:3210/*"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "background": { "service_worker": "service-worker.js", "type": "module" },
+  "content_scripts": [
+    { "matches": ["https://web.stremio.com/*"], "js": ["stremio-auto-handoff.js"], "run_at": "document_start" }
+  ],
+  "action": { "default_title": "Open selected stream in Migaku", "default_popup": "popup.html" },
+  "options_page": "options.html"
+}

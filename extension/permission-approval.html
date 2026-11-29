@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Allow subtitle access</title>
+  <link rel="stylesheet" href="permission-approval.css">
+</head>
+<body>
+  <main>
+    <p class="eyebrow">STREMIO → MIGAKU</p>
+    <h1>Subtitle host access</h1>
+    <p>Migaku needs permission to read the selected subtitle file from the host below. The video stays in Stremio until Migaku is ready.</p>
+    <ul id="hosts" aria-label="Subtitle hosts requested"></ul>
+    <button id="approve" type="button" disabled>Allow this subtitle host</button>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+  <script type="module" src="permission-approval.js"></script>
+</body>
+</html>

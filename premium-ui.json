@@ -1,0 +1,20 @@
+{
+  "profile": "browser-extension-settings",
+  "sourceRoots": ["extension"],
+  "locale": "en",
+  "canonicalMap": "UX-CONTRACT.md",
+  "requiredCapabilities": ["Form"],
+  "ownership": {
+    "Form": "native",
+    "Select/Listbox": "native"
+  },
+  "requiredCommands": ["unit", "package"],
+  "commands": {
+    "unit": "node --test tests/*.test.mjs",
+    "package": "node scripts/build-release.mjs --verify-only"
+  },
+  "evidence": {
+    "pairingForm": "tests/options.test.mjs",
+    "hostPairing": "tests/cdp-host.test.mjs"
+  }
+}

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Stremio → Migaku Local Player",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Send the selected Stremio Web stream and subtitle files to Migaku Local Player on this computer.",
   "permissions": ["activeTab", "scripting", "storage"],
   "host_permissions": ["https://web.stremio.com/*", "http://127.0.0.1:3210/*"],

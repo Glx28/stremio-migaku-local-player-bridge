@@ -1,7 +1,8 @@
-param()
+param([switch]$ReuseRunningBrowser)
 
 $ErrorActionPreference = 'Stop'
 $installDir = Join-Path $env:LOCALAPPDATA 'StremioMigakuLocalPlayerBridge'
+. (Join-Path $installDir 'Browser-Cdp.ps1')
 $configPath = Join-Path $installDir 'config.json'
 if (-not (Test-Path -LiteralPath $configPath -PathType Leaf)) {
   Write-Error 'Local setup is missing. Run setup.ps1 from the extracted release folder.' -ErrorAction Continue
@@ -10,6 +11,7 @@ if (-not (Test-Path -LiteralPath $configPath -PathType Leaf)) {
 $config = Get-Content -LiteralPath $configPath -Raw | ConvertFrom-Json
 $browserPath = [IO.Path]::GetFullPath([string]$config.browserPath)
 $userDataDir = [IO.Path]::GetFullPath([string]$config.userDataDir)
+$defaultUserDataDir = [IO.Path]::GetFullPath([string]$config.defaultUserDataDir)
 $profileDirectory = [string]$config.profileDirectory
 $cdpPort = [int]$config.cdpPort
 $activePortFile = [string]$config.activePortFile
@@ -20,14 +22,24 @@ if (-not (Test-Path -LiteralPath $browserPath -PathType Leaf) -or -not (Test-Pat
   Write-Error 'The configured browser or existing profile folder is unavailable. Re-run setup.ps1.' -ErrorAction Continue
   exit 2
 }
-$running = Get-CimInstance Win32_Process -Filter "Name='$([IO.Path]::GetFileName($browserPath))'" -ErrorAction SilentlyContinue |
+$running = @(Get-CimInstance Win32_Process -Filter "Name='$([IO.Path]::GetFileName($browserPath))'" -ErrorAction SilentlyContinue |
   Where-Object { $_.ExecutablePath -and [IO.Path]::GetFullPath($_.ExecutablePath) -eq $browserPath }
-if ($running) {
+)
+$reuseRunningBrowser = $false
+if ($ReuseRunningBrowser) {
+  $cdpStatus = Get-ExistingBrowserCdpStatus -BrowserPath $browserPath -UserDataDirectory $userDataDir `
+    -DefaultUserDataDirectory $defaultUserDataDir -ProfileDirectory $profileDirectory -Port $cdpPort
+  if (-not $cdpStatus.Available) {
+    Write-Error "Cannot reuse the running browser: $($cdpStatus.Reason)" -ErrorAction Continue
+    exit 4
+  }
+  $reuseRunningBrowser = $true
+} elseif ($running) {
   Write-Error 'Close this browser fully, then start it from the Stremio Migaku shortcut so remote debugging is enabled.' -ErrorAction Continue
   exit 3
 }
 $cdpListener = Get-NetTCPConnection -LocalPort $cdpPort -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
-if ($cdpListener) {
+if ($cdpListener -and -not $reuseRunningBrowser) {
   Write-Error "Loopback CDP port $cdpPort is already in use. Close the process using it before starting this profile." -ErrorAction Continue
   exit 4
 }
@@ -49,7 +61,9 @@ $browserArguments = @(
   "--profile-directory=`"$profileDirectory`"",
   'https://web.stremio.com/'
 )
-Start-Process -FilePath $browserPath -ArgumentList $browserArguments
+if (-not $reuseRunningBrowser) {
+  Start-Process -FilePath $browserPath -ArgumentList $browserArguments
+}
 
 $debugReady = $false
 $hostReady = $false
@@ -57,8 +71,11 @@ for ($attempt = 0; $attempt -lt 20; $attempt++) {
   try {
     $version = Invoke-RestMethod -Uri "http://127.0.0.1:$cdpPort/json/version" -TimeoutSec 1
     $endpoint = [Uri]$version.webSocketDebuggerUrl
-    $activeLines = Get-Content -LiteralPath $activePortFile -ErrorAction Stop
-    $activePathOk = $activeLines.Count -ge 2 -and $activeLines[0] -eq [string]$cdpPort -and $activeLines[1] -match '^/devtools/browser/[0-9a-f-]{36}$'
+    $activePathOk = $true
+    if (-not $reuseRunningBrowser) {
+      $activeLines = Get-Content -LiteralPath $activePortFile -ErrorAction Stop
+      $activePathOk = $activeLines.Count -ge 2 -and $activeLines[0] -eq [string]$cdpPort -and $activeLines[1] -match '^/devtools/browser/[0-9a-f-]{36}$'
+    }
     $debugReady = $endpoint.Scheme -eq 'ws' -and $endpoint.Host -eq '127.0.0.1' -and $endpoint.Port -eq $cdpPort -and $activePathOk
     if ($debugReady) { break }
   } catch {}
@@ -77,4 +94,8 @@ if (-not $hostReady) {
   Write-Error 'The browser has loopback CDP, but the local host did not become healthy. Re-run setup.ps1.' -ErrorAction Continue
   exit 5
 }
-Write-Output 'Browser launched with loopback CDP; local host is ready.'
+if ($reuseRunningBrowser) {
+  Write-Output 'Reused the running browser with verified loopback CDP; local host is ready.'
+} else {
+  Write-Output 'Browser launched with loopback CDP; local host is ready.'
+}

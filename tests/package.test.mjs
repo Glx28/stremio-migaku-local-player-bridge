@@ -32,3 +32,10 @@ test('release host declares ESM independently of the installing user profile', a
   assert.equal(metadata.type, 'module');
   assert.match(builder, /addFile\('host\/package\.json'\)/);
 });
+
+test('release includes the existing-browser CDP verifier', async () => {
+  const helper = await readFile(new URL('../Browser-Cdp.ps1', import.meta.url), 'utf8');
+  const builder = await readFile(new URL('../scripts/build-release.mjs', import.meta.url), 'utf8');
+  assert.match(helper, /Get-ExistingBrowserCdpStatus/);
+  assert.match(builder, /'Browser-Cdp\.ps1'/);
+});

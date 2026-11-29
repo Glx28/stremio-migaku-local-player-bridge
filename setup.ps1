@@ -3,11 +3,13 @@ param(
   [string]$Browser = 'brave',
   [string]$BrowserPath,
   [string]$UserDataDirectory,
-  [string]$ProfileDirectory
+  [string]$ProfileDirectory,
+  [switch]$ReuseRunningBrowser
 )
 
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
+. (Join-Path $root 'Browser-Cdp.ps1')
 $defaultUserData = switch ($Browser) {
   'brave' { Join-Path $env:LOCALAPPDATA 'BraveSoftware\Brave-Browser\User Data' }
   'chrome' { Join-Path $env:LOCALAPPDATA 'Google\Chrome\User Data' }
@@ -38,11 +40,22 @@ if ($Browser -eq 'chrome' -and $version -ge 136 -and $normalizedData -eq $normal
   Write-Error 'Chrome 136+ ignores remote-debugging flags for its default User Data directory. This helper will not copy the profile or create another one. Choose a browser/profile combination that passes the existing-profile CDP check.' -ErrorAction Continue
   exit 4
 }
-$process = Get-CimInstance Win32_Process -Filter "Name='$([IO.Path]::GetFileName($browserPath))'" -ErrorAction SilentlyContinue |
+$process = @(Get-CimInstance Win32_Process -Filter "Name='$([IO.Path]::GetFileName($browserPath))'" -ErrorAction SilentlyContinue |
   Where-Object { $_.ExecutablePath -and [IO.Path]::GetFullPath($_.ExecutablePath) -eq [IO.Path]::GetFullPath($browserPath) }
-if ($process) {
+)
+$reuseRunningBrowser = $false
+if ($process -and -not $ReuseRunningBrowser) {
   Write-Error 'Close every window of this browser before setup. No local files or browser profile were changed.' -ErrorAction Continue
   exit 3
+}
+if ($ReuseRunningBrowser) {
+  $cdpStatus = Get-ExistingBrowserCdpStatus -BrowserPath $browserPath -UserDataDirectory $userDataDir `
+    -DefaultUserDataDirectory $defaultUserData -ProfileDirectory $profileDirectory -Port 9222
+  if (-not $cdpStatus.Available) {
+    Write-Error "Cannot reuse the running browser: $($cdpStatus.Reason) No files or profiles were changed." -ErrorAction Continue
+    exit 4
+  }
+  $reuseRunningBrowser = $true
 }
 
 $extensionId = Read-Host 'Companion ID from the installed extension details page'
@@ -51,7 +64,7 @@ if ($extensionId -notmatch '^[a-p]{32}$' -or $migakuId -notmatch '^[a-p]{32}$') 
   Write-Error 'Both extension IDs must be 32 lowercase letters from a through p.' -ErrorAction Continue
   exit 2
 }
-foreach ($required in @('host\cdp-host.mjs', 'host\bridge.js', 'host\vendor\subsrt-ts\dist\subsrt.js', 'host\vendor\ass-compiler\ass-compiler.js', 'runtime\node.exe', 'Start-StremioMigaku.ps1', 'Stop-Host.ps1', 'extension\manifest.json')) {
+foreach ($required in @('host\cdp-host.mjs', 'host\bridge.js', 'host\vendor\subsrt-ts\dist\subsrt.js', 'host\vendor\ass-compiler\ass-compiler.js', 'runtime\node.exe', 'Start-StremioMigaku.ps1', 'Stop-Host.ps1', 'Browser-Cdp.ps1', 'extension\manifest.json')) {
   if (-not (Test-Path -LiteralPath (Join-Path $root $required) -PathType Leaf)) {
     Write-Error 'This helper must be run from the extracted release ZIP.' -ErrorAction Continue
     exit 2
@@ -70,6 +83,7 @@ Copy-Item -LiteralPath (Join-Path $root 'host') -Destination $installDir -Recurs
 Copy-Item -LiteralPath (Join-Path $root 'runtime') -Destination $installDir -Recurse -Force
 Copy-Item -LiteralPath (Join-Path $root 'Start-StremioMigaku.ps1') -Destination $installDir -Force
 Copy-Item -LiteralPath (Join-Path $root 'Stop-Host.ps1') -Destination $installDir -Force
+Copy-Item -LiteralPath (Join-Path $root 'Browser-Cdp.ps1') -Destination $installDir -Force
 Copy-Item -LiteralPath (Join-Path $root 'licenses') -Destination $installDir -Recurse -Force
 
 $random = New-Object byte[] 32
@@ -85,6 +99,7 @@ $config = [ordered]@{
   activePortFile = Join-Path $userDataDir 'DevToolsActivePort'
   browserPath = [IO.Path]::GetFullPath($browserPath)
   userDataDir = $normalizedData
+  defaultUserDataDir = $normalizedDefault
   profileDirectory = $profileDirectory
 }
 $configPath = Join-Path $installDir 'config.json'
@@ -102,7 +117,11 @@ $shortcut.WorkingDirectory = $installDir
 $shortcut.Description = 'Launch the existing browser profile with the local Stremio → Migaku bridge.'
 $shortcut.Save()
 
-& (Join-Path $installDir 'Start-StremioMigaku.ps1')
+if ($reuseRunningBrowser) {
+  & (Join-Path $installDir 'Start-StremioMigaku.ps1') -ReuseRunningBrowser
+} else {
+  & (Join-Path $installDir 'Start-StremioMigaku.ps1')
+}
 if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Output ''

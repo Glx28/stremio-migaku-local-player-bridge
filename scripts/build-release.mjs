@@ -30,7 +30,7 @@ async function walk(folder) {
 async function verifySource() {
   const required = [
     'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'DESIGN.md', 'UX-CONTRACT.md',
-    'setup.ps1', 'Start-StremioMigaku.ps1', 'Stop-Host.ps1', 'extension/manifest.json', 'extension/options.html',
+    'setup.ps1', 'Start-StremioMigaku.ps1', 'Stop-Host.ps1', 'Browser-Cdp.ps1', 'extension/manifest.json', 'extension/options.html',
     'extension/options.js', 'extension/cdp-host.mjs', 'extension/bridge.js',
     'host/package.json',
     'extension/vendor/subsrt-ts/dist/subsrt.js', 'extension/vendor/ass-compiler/ass-compiler.js',
@@ -176,7 +176,7 @@ async function packageFiles(runtime) {
     }
   };
   const addFile = async (path, packagePath = path) => result.push([packagePath, await readFile(join(ROOT, path))]);
-  for (const path of ['README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'setup.ps1', 'Start-StremioMigaku.ps1', 'Stop-Host.ps1']) await addFile(path);
+  for (const path of ['README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'setup.ps1', 'Start-StremioMigaku.ps1', 'Stop-Host.ps1', 'Browser-Cdp.ps1']) await addFile(path);
   await addTree('extension', 'extension');
   await addTree('licenses', 'licenses');
   await addFile('extension/cdp-host.mjs', 'host/cdp-host.mjs');

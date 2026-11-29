@@ -2,7 +2,7 @@
 
 Windows companion for handing the selected Stremio Web stream and readable subtitle files to Migaku Local Player through the browser’s local Chrome DevTools Protocol (CDP) endpoint.
 
-**Release status:** v1.0.2 is a prerelease. Windows existing-profile playback acceptance is pending; no browser/version/profile combination is currently claimed as supported.
+**Release status:** v1.0.3 is a prerelease. Windows existing-profile playback acceptance is pending; no browser/version/profile combination is currently claimed as supported.
 
 This project is independent. It does not require the Stremio-Pi repository, a Stremio add-on, AIOStreams, Tailscale, a proxy service, or a private endpoint. Firefox and Safari are out of scope.
 
@@ -19,16 +19,16 @@ Streams that require request headers are rejected. Subtitle access is granted by
 
 ## Install a release
 
-1. Download and extract `Stremio-Migaku-Local-Player-Bridge-v1.0.2-win-x64.zip` to a stable folder. Keep it there while the unpacked extension is installed.
+1. Download and extract `Stremio-Migaku-Local-Player-Bridge-v1.0.3-win-x64.zip` to a stable folder. Keep it there while the unpacked extension is installed.
 2. In the existing browser profile, open its extensions page, enable Developer mode, and load the ZIP’s `extension` folder as unpacked. Do not move the extracted folder afterward; if its extension ID changes, rerun pairing. Sign into Migaku in this same profile if needed.
 3. Open the extensions page and note the companion ID. Note the Migaku extension ID from the same browser profile. Keep both IDs local; they are written only to the per-user host config.
-4. Close every window of the browser. In PowerShell, run:
+4. If the browser is closed, run this in PowerShell:
 
    ```powershell
    .\setup.ps1 -Browser brave
    ```
 
-   Choose `chrome` or `edge` only for an existing profile you intend to use. For an already-existing custom user-data directory or nonstandard browser installation, pass `-UserDataDirectory`, `-ProfileDirectory`, or `-BrowserPath`. Setup checks those folders exist. It copies the host under `%LOCALAPPDATA%`, creates a Start Menu shortcut, and launches the same existing profile with loopback remote debugging. It never copies or creates a browser profile.
+   If the selected browser is already open with loopback CDP enabled, pass `-ReuseRunningBrowser`; setup verifies that the live endpoint belongs to the selected browser, user-data directory, and profile, then leaves the browser running. Otherwise, close every window of that browser before setup. Choose `chrome` or `edge` only for an existing profile you intend to use. For an already-existing custom user-data directory or nonstandard browser installation, pass `-UserDataDirectory`, `-ProfileDirectory`, or `-BrowserPath`. Setup checks those folders exist. It copies the host under `%LOCALAPPDATA%`, creates a Start Menu shortcut, and launches the same existing profile with loopback remote debugging when needed. It never copies or creates a browser profile.
 5. Paste the one-time token printed by setup into the extension’s **Options** page and save. The token is stored in this browser’s extension storage. Do not share it.
 6. Later, launch the browser with the **Stremio Migaku Local Player** Start Menu shortcut. Select a stream in Stremio Web. Approve the browser’s CDP prompt if shown; the host does not suppress it.
 

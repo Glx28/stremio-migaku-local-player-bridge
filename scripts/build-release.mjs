@@ -32,6 +32,7 @@ async function verifySource() {
     'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'DESIGN.md', 'UX-CONTRACT.md',
     'setup.ps1', 'Start-StremioMigaku.ps1', 'Stop-Host.ps1', 'extension/manifest.json', 'extension/options.html',
     'extension/options.js', 'extension/cdp-host.mjs', 'extension/bridge.js',
+    'host/package.json',
     'extension/vendor/subsrt-ts/dist/subsrt.js', 'extension/vendor/ass-compiler/ass-compiler.js',
     'licenses/subsrt-ts-LICENSE', 'licenses/ass-compiler-LICENSE',
   ];
@@ -180,6 +181,7 @@ async function packageFiles(runtime) {
   await addTree('licenses', 'licenses');
   await addFile('extension/cdp-host.mjs', 'host/cdp-host.mjs');
   await addFile('extension/bridge.js', 'host/bridge.js');
+  await addFile('host/package.json');
   await addTree('extension/vendor', 'host/vendor');
   result.push(['runtime/node.exe', runtime.executable]);
   result.push(['licenses/Node.js-LICENSE.txt', runtime.license]);

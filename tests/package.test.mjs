@@ -25,3 +25,10 @@ test('source checkout includes vendored parser files required by extension impor
   assert.match(parser, /format\/index/);
   assert.ok(compiler.length > 1000);
 });
+
+test('release host declares ESM independently of the installing user profile', async () => {
+  const metadata = JSON.parse(await readFile(new URL('../host/package.json', import.meta.url), 'utf8'));
+  const builder = await readFile(new URL('../scripts/build-release.mjs', import.meta.url), 'utf8');
+  assert.equal(metadata.type, 'module');
+  assert.match(builder, /addFile\('host\/package\.json'\)/);
+});

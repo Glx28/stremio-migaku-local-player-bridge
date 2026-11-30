@@ -2,7 +2,7 @@
 
 Windows companion for handing the selected Stremio Web stream and readable subtitle files to Migaku Local Player through the browser’s local Chrome DevTools Protocol (CDP) endpoint.
 
-**Release status:** v1.0.3 is a prerelease. Windows existing-profile playback acceptance is pending; no browser/version/profile combination is currently claimed as supported.
+**Release status:** v1.0.4 is a prerelease. Windows existing-profile playback acceptance is pending; no browser/version/profile combination is currently claimed as supported.
 
 This project is independent. It does not require the Stremio-Pi repository, a Stremio add-on, AIOStreams, Tailscale, a proxy service, or a private endpoint. Firefox and Safari are out of scope.
 
@@ -19,7 +19,7 @@ Streams that require request headers are rejected. Subtitle access is granted by
 
 ## Install a release
 
-1. Download and extract `Stremio-Migaku-Local-Player-Bridge-v1.0.3-win-x64.zip` to a stable folder. Keep it there while the unpacked extension is installed.
+1. Download and extract `Stremio-Migaku-Local-Player-Bridge-v1.0.4-win-x64.zip` to a stable folder. Keep it there while the unpacked extension is installed.
 2. In the existing browser profile, open its extensions page, enable Developer mode, and load the ZIP’s `extension` folder as unpacked. Do not move the extracted folder afterward; if its extension ID changes, rerun pairing. Sign into Migaku in this same profile if needed.
 3. Open the extensions page and note the companion ID. Note the Migaku extension ID from the same browser profile. Keep both IDs local; they are written only to the per-user host config.
 4. If the browser is closed, run this in PowerShell:

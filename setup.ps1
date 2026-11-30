@@ -43,7 +43,7 @@ if ($Browser -eq 'chrome' -and $version -ge 136 -and $normalizedData -eq $normal
 $process = @(Get-CimInstance Win32_Process -Filter "Name='$([IO.Path]::GetFileName($browserPath))'" -ErrorAction SilentlyContinue |
   Where-Object { $_.ExecutablePath -and [IO.Path]::GetFullPath($_.ExecutablePath) -eq [IO.Path]::GetFullPath($browserPath) }
 )
-$reuseRunningBrowser = $false
+$reuseRunningBrowserValidated = $false
 if ($process -and -not $ReuseRunningBrowser) {
   Write-Error 'Close every window of this browser before setup. No local files or browser profile were changed.' -ErrorAction Continue
   exit 3
@@ -55,7 +55,7 @@ if ($ReuseRunningBrowser) {
     Write-Error "Cannot reuse the running browser: $($cdpStatus.Reason) No files or profiles were changed." -ErrorAction Continue
     exit 4
   }
-  $reuseRunningBrowser = $true
+  $reuseRunningBrowserValidated = $true
 }
 
 $extensionId = Read-Host 'Companion ID from the installed extension details page'
@@ -117,7 +117,7 @@ $shortcut.WorkingDirectory = $installDir
 $shortcut.Description = 'Launch the existing browser profile with the local Stremio → Migaku bridge.'
 $shortcut.Save()
 
-if ($reuseRunningBrowser) {
+if ($reuseRunningBrowserValidated) {
   & (Join-Path $installDir 'Start-StremioMigaku.ps1') -ReuseRunningBrowser
 } else {
   & (Join-Path $installDir 'Start-StremioMigaku.ps1')

@@ -2,6 +2,13 @@ param([string]$SetupPath)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+$setupSource = Get-Content -LiteralPath (Join-Path $root 'setup.ps1') -Raw
+if ($setupSource -match '(?im)^\s*\$reuseRunningBrowser\s*=') {
+  throw 'Setup overwrites the case-insensitive -ReuseRunningBrowser parameter.'
+}
+if ($setupSource -notmatch '(?im)^\s*\$reuseRunningBrowserValidated\s*=\s*\$false') {
+  throw 'Setup is missing the separate validated-reuse state.'
+}
 if (-not $SetupPath) { $SetupPath = Join-Path $root 'setup.ps1' }
 $fixtureRoot = Join-Path $env:TEMP ('migaku-setup-guard-' + [guid]::NewGuid().ToString('N'))
 $missingProfile = Join-Path $fixtureRoot 'MustNotCreate'
